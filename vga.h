@@ -39,7 +39,12 @@ typedef struct {
     /**
      * @brief Points to the current back buffer for writing.
      */
-    uint8_t* _ScreenBuffer;
+    volatile uint8_t* _ScreenBuffer;
+
+    /**
+     * @brief The size of the screen buffer in bytes.
+     */
+    uint32_t _ScreenSize;
 } screen;
 
 /**

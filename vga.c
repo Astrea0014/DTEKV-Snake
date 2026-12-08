@@ -1,5 +1,12 @@
 #include "vga.h"
 
+#include "io.h"
+
+/* Since the screen buffers are pre allocated,
+   this is the only available resolution. */
+#define DISPLAY_WIDTH   320
+#define DISPLAY_HEIGHT  240
+
 /* All addresses for different VGA stuff. */
 #define VGA_CONTROLLER_DMA_BASE 0x04000100
 /* Represents the active screen buffer.
@@ -8,20 +15,21 @@
  * Can be written to in order to trigger the VGA
    controller to swap the active and back buffers.
  */
-#define VGA_ACTIVE_BUFFER       ( VGA_CONTROLLER_DMA_BASE + 0x00 )
+#define VGA_ACTIVE_BUFFER       *( volatile uint32_t* )( VGA_CONTROLLER_DMA_BASE + 0x00 )
 /* Represents the back buffer.
  * Can be read from to obtain the address of the
    currently set back buffer.
  * Can be written to in order to set the back buffer.
- * Do not do this, it is unnecessary.
  */
-#define VGA_BACK_BUFFER         ( VGA_CONTROLLER_DMA_BASE + 0x04 )
+#define VGA_BACK_BUFFER         *( volatile uint32_t* )( VGA_CONTROLLER_DMA_BASE + 0x04 )
 /* Represents the screen resolution.
  * X/Width is represented by bits 0-15.
  * Y/Height is represented by bits 16-31.
  * This register is read only.
  */
-#define VGA_RESOLUTION          ( VGA_CONTROLLER_DMA_BASE + 0x08 )
+#define VGA_RESOLUTION_BASE     ( VGA_CONTROLLER_DMA_BASE + 0x08 )
+#define VGA_RESOLUTION_X       *( volatile uint16_t* )( VGA_RESOLUTION_BASE )
+#define VGA_RESOLUTION_Y       *( volatile uint16_t* )( VGA_RESOLUTION_BASE + 0x04 )
 /* Represents the current buffer status.
  * Only really useful checking bit 0, that indicates whether a swap
    is pending or whether one has already happened.
@@ -29,46 +37,44 @@
    UNSET    = Swap done
  */
 #define VGA_STATUS              ( VGA_CONTROLLER_DMA_BASE + 0x0C )
+#define VGA_STATUS_SWAP_PENDING !!( *( volatile uint8_t* )VGA_STATUS & 1 )
 
 /* The first display buffer. */
 #define VGA_DISPLAY_BUFFER_1    0x08000000
 /* The second display buffer, which is located 320 * 240
    consecutive bytes after the first one.
  */
-#define VGA_DISPLAY_BUFFER_2    ( VGA_DISPLAY_BUFFER_1 + ( 320 * 240 ) )
+#define VGA_DISPLAY_BUFFER_2    ( VGA_DISPLAY_BUFFER_1 + ( DISPLAY_WIDTH * DISPLAY_HEIGHT ) )
 
-/* The following two functions are just to showcase 
-   how reading and writing to integer addresses looks
-   and works. This is because the syntax is confusing.
+void vga_init(screen* _Screen) {
+    // I have no idea whatsoever but this code here makes it so that
+    // the buffer switching does work, and makes it so that the first
+    // buffer does not lose a zero when switching???
+    // -- DO NOT REMOVE --
+    VGA_BACK_BUFFER = VGA_DISPLAY_BUFFER_1;
+    VGA_ACTIVE_BUFFER = 1;
 
-   If you feel these are not needed, it can very easily
-   be changed.
- */
+    while (VGA_STATUS_SWAP_PENDING) { }
 
-inline uint32_t read_value(uint32_t _Address) {
-    /* Syntax explanation:
-     * (uint32_t*) = This is a type cast. Because we want to use the address
-                     as a pointer, we need to tell the compiler that it should
-                     interpret our value as a pointer instead. In our case,
-                     we reinterpret _Address from being an integer value, to
-                     being a pointer to an integer value.
-     * *pointer    = The asterisk preceding the  "pointer", in this case being our
-                     newly cast _Address value means to dereference the pointer.
-                     What this means is that we are now accessing the contents of
-                     the pointer, or in other words the data the pointer actually
-                     points to. We can then choose to read the value, or write a value
-                     in place of the value pointed to by the pointer. All very confusing.
-       */
-    return *(uint32_t*)_Address;
+    VGA_BACK_BUFFER = VGA_DISPLAY_BUFFER_2;
+    // -- !DO NOT REMOVE --
+
+    _Screen->_ScreenWidth = DISPLAY_WIDTH;
+    _Screen->_ScreenHeight = DISPLAY_HEIGHT;
+    _Screen->_LogicalWidth = _Screen->_ScreenWidth / _Screen->_TileSideLength;
+    _Screen->_LogicalHeight = _Screen->_ScreenHeight / _Screen->_TileSideLength;
+    _Screen->_ScreenBuffer = (uint8_t*)VGA_DISPLAY_BUFFER_2;
+    _Screen->_ScreenSize = _Screen->_ScreenWidth * _Screen->_ScreenHeight;
 }
 
-inline void write_value(uint32_t _Address, uint32_t _Value) {
-    /* Syntax explanation:
-     * In this case, the syntax itself applies exactly the same,
-       but in the previous example we were reading from the pointer.
-       This time we are writing to it instead, in which case the
-       dereferenced pointer appears on the left hand side of the
-       equals sign.
-     */
-    *(uint32_t*)_Address = _Value;
+void vga_cls(screen* _Screen) {
+    for (uint32_t i = 0; i < _Screen->_ScreenSize; i++)
+        _Screen->_ScreenBuffer[i] = 0;
+}
+
+void vga_swap(screen* _Screen) {
+    VGA_ACTIVE_BUFFER = 1;
+    while (VGA_STATUS_SWAP_PENDING) { }
+
+    _Screen->_ScreenBuffer = (volatile uint8_t*)VGA_BACK_BUFFER;
 }

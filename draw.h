@@ -7,7 +7,7 @@
  * Red occupies bit 5-7 and is represented by three bits.
  * Green occupies bit 2-4 and is represented by three bits.
  * Blue occupies bit 0-1 and is represented by two bits.
- * This means that the maximum value for red and green is 7, and for blue is 4.
+ * This means that the maximum value for red and green is 7, and for blue is 3.
  */
 #define COLOR(r, g, b) (uint8_t)( ( r << 5 ) | ( g << 2 ) | b )
 
@@ -40,7 +40,7 @@ typedef struct {
  * @param _Y The Y coordinate of the cell.
  * @param _Color The color of the square.
  */
-void draw_square(screen* _Screen, int _X, int _Y, uint8_t _Color);
+void draw_square(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color);
 
 /**
  * @brief Draws a square in a cell.
@@ -57,7 +57,7 @@ void draw_square_pt(screen* _Screen, point* _Point, uint8_t _Color);
  * @param _Y The Y coordinate of the cell.
  * @param _Color The color of the square.
  */
-void draw_circle(screen* _Screen, int _X, int _Y, uint8_t _Color);
+void draw_circle(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color);
 
 /**
  * @brief Draws a circle in a cell.
