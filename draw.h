@@ -25,12 +25,12 @@ typedef struct {
     /**
      * @brief The X coordinate.
      */
-    uint8_t _X;
+    int8_t _X;
 
     /**
      * @brief The Y coordinate.
      */
-    uint8_t _Y;
+    int8_t _Y;
 } point;
 
 /**
@@ -40,7 +40,7 @@ typedef struct {
  * @param _Y The Y coordinate of the cell.
  * @param _Color The color of the square.
  */
-void draw_square(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color);
+void draw_square(screen* _Screen, int8_t _X, int8_t _Y, uint8_t _Color);
 
 /**
  * @brief Draws a square in a cell.
@@ -57,7 +57,7 @@ void draw_square_pt(screen* _Screen, point* _Point, uint8_t _Color);
  * @param _Y The Y coordinate of the cell.
  * @param _Color The color of the square.
  */
-void draw_circle(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color);
+void draw_circle(screen* _Screen, int8_t _X, int8_t _Y, uint8_t _Color);
 
 /**
  * @brief Draws a circle in a cell.

@@ -116,6 +116,10 @@ restore:
 _start: 
 	// Set the stack point to somewhere free in the main memory
 	csrw mie, x0
+
+	la      t0, _isr_handler
+	csrw    mtvec, t0
+    
 	la sp, _stack_end
 	la gp, __global_pointer
 	la a0, welcome_msg
@@ -123,5 +127,13 @@ _start:
 	ecall
 	// Jump to main
 	jal main
-	
 loop:	j loop
+
+.globl enable_interrupt
+enable_interrupt:
+	li      t0, (1 << 16)
+	csrs    mie, t0
+	li      t0, (1 << 3)
+	csrs    mstatus, t0
+	jr      ra
+

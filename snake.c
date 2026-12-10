@@ -33,18 +33,19 @@ void sum_point(point* _Point1, point* _Point2) {
 }
 
 void snake_init(screen* _Screen, snake_part** _Snake) {
-    snake_part* part = _snake_new_part();
+    int8_t x = _Screen->_LogicalWidth / 2;
+    int8_t y = _Screen->_LogicalHeight / 2;
     
-    // Places the snake in the middle.
-    point pt = { _Screen->_LogicalWidth / 2, _Screen->_LogicalHeight / 2 };
-    part->_Next = _snake_new_part();
-    part->_Point = pt;
+    snake_part* p1 = _snake_new_part();
+    p1->_Point._X = x;
+    p1->_Point._Y = y;
 
-    *_Snake = part;
-    part = part->_Next;
+    snake_part* p2 = _snake_new_part();
+    p2->_Point._X = x + 1;
+    p2->_Point._Y = y;
 
-    part->_Point = pt;
-    part->_Point._X++;
+    p1->_Next = p2;
+    *_Snake = p1;
 }
 
 void snake_advance(snake_part** _Snake, point _Direction) {

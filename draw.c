@@ -22,7 +22,7 @@ void _draw(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color, uint8_t* _Ma
     // the Y coordinate to produce the final array index.
 }
 
-void draw_square(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color) {
+void draw_square(screen* _Screen, int8_t _X, int8_t _Y, uint8_t _Color) {
     _draw(_Screen, _X, _Y, _Color, (uint8_t*)0);
 }
 
@@ -30,7 +30,7 @@ void draw_square_pt(screen* _Screen, point* _Point, uint8_t _Color) {
     draw_square(_Screen, _Point->_X, _Point->_Y, _Color);
 }
 
-void draw_circle(screen* _Screen, uint8_t _X, uint8_t _Y, uint8_t _Color) {
+void draw_circle(screen* _Screen, int8_t _X, int8_t _Y, uint8_t _Color) {
     float radius = (_Screen->_TileSideLength - 1) / 2.0f;
     
     uint8_t mask[512 / 8];
